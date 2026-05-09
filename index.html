@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Monitoreo Ambiental Urbano - León, Guanajuato</title>
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    
+    <!--<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-draw/dist/leaflet.draw.js"></script>-->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+    <script src="https://unpkg.com/leaflet-kml@1.0.1/L.KML.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+    <script src="gestorImagen.js"></script>
+    <script src="theme.js"></script>
+    <script src="mapa.js"></script>
+    <script src="grafica.js"></script>
+    <script src="cargarKML.js"></script>
+    <script src="carrusel.js"></script>
+    <script src="app.js"></script>
+    <script src="GeneradorReporte.js"></script>
+    <script src="asistente.js"></script>
+    
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header__content">
+                <div class="header__logo">
+                    <h1>🌱 SMAU</h1>
+                    <span>Sistema de Monitoreo Ambiental Urbano - León, Gto.</span>
+                </div>
+                <div class="header__controls">
+                    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                        <span class="theme-toggle__icon" id="themeIcon">🌙</span>
+                    </button>
+                    <nav class="header__nav">
+                        <div class="nav-tabs">
+                            <button class="nav-tab active" data-tab="ndvi" role="tab">
+                                <span class="nav-tab__icon">📊</span>
+                                <span>Detección NDVI</span>
+                            </button>
+                            <button class="nav-tab" data-tab="mapa" role="tab">
+                                <span class="nav-tab__icon">🗺️</span>
+                                <span>Mapa</span>
+                            </button>
+                            <button class="nav-tab" data-tab="temperatura" role="tab">
+                                <span class="nav-tab__icon">🌡️</span>
+                                <span>Temperatura</span>
+                            </button>
+                            <button class="nav-tab" data-tab="reportes" role="tab">
+                                <span class="nav-tab__icon">📋</span>
+                                <span>Reportes</span>
+                            </button>
+                            <button class="nav-tab" data-tab="carrusel" role="tab">
+                                <span class="nav-tab__icon">📸</span>
+                                <span>Evolución</span>
+                            </button>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- PESTAÑA NDVI -->
+            <section id="ndvi" class="tab-content active">
+                <div class="section-header">
+                    <h2>Detección de Cambios de Vegetación (NDVI)</h2>
+                    <p>Analiza cambios en el índice de vegetación entre dos fechas en León, Guanajuato</p>
+                    
+                    <!-- Botones de autorización Google Drive -->
+                    <div class="drive-auth-section">
+                        <button id="signout-drive" class="btn btn--outline" style="display: none;">
+                            Cerrar Sesión
+                        </button>
+                        <div id="auth-status" class="auth-status"></div>
+                    </div>
+                </div>
+                
+                <div class="ndvi-content">
+                    <!-- Sección de imagen NDVI de alta resolución -->
+                    <div class="ndvi-preview-section">
+                        <h3>NDVI León, Guanajuato</h3>
+                        <div class="ndvi-image-container">
+                            <img src="https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME=2001-08-05T00:00:00Z&BBOX=21.1271,-101.7638,21.2003,-101.5728&CRS=EPSG:4326&LAYERS=Landsat_WELD_NDVI_Global_Monthly,Coastlines_15m&WRAP=none,x&FORMAT=image/png&WIDTH=695&HEIGHT=267&colormaps=Landsat_WELD_NDVI_Global_Monthly,&ts=1759683180342"
+                                alt="Imagen NDVI de León, Guanajuato" 
+                                class="ndvi-preview-image" 
+                                loading="lazy">
+                            <div class="ndvi-image-info">
+                                <div class="ndvi-date">
+                                    <strong>Fecha de captura:</strong> Julio 10, 2025
+                                </div>
+                                <div class="ndvi-legend-preview">
+                                    <div class="legend-title">Leyenda NDVI:</div>
+                                    <div class="legend-items">
+                                        <span class="legend-item-preview">
+                                            <span class="legend-color-preview ndvi-healthy"></span>Vegetación saludable
+                                        </span>
+                                        <span class="legend-item-preview">
+                                            <span class="legend-color-preview ndvi-moderate"></span>Vegetación moderada
+                                        </span>
+                                        <span class="legend-item-preview">
+                                            <span class="legend-color-preview ndvi-sparse"></span>Vegetación escasa
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="image-upload-section">
+                        <div class="upload-grid">
+                            <div class="upload-card">
+                                <h3>Imagen Inicial</h3>
+                                <div class="upload-area" id="upload1">
+                                    <div class="upload-placeholder">
+                                    <span class="upload-icon">📷</span>
+                                    <p>Seleccionar imagen inicial</p>
+                                    <input type="file" id="file1" accept="image/*">
+                                    </div>
+                                    <img id="preview1" class="image-preview" style="display:none;max-width:100%;">
+                                </div>
+                                <input type="text" id="date1" class="form-control" placeholder="Fecha inicial" readonly>
+                                <button id="uploadToFirebase1" class="btn btn--secondary" style="margin-top:6px;">Subir a Firebase</button>
+                                <div id="upload-status-1" class="upload-status"></div>
+                                </div>
+
+                                <div class="upload-card">
+                                <h3>Imagen Final</h3>
+                                <div class="upload-area" id="upload2">
+                                    <div class="upload-placeholder">
+                                    <span class="upload-icon">📷</span>
+                                    <p>Seleccionar imagen final</p>
+                                    <input type="file" id="file2" accept="image/*">
+                                    </div>
+                                    <img id="preview2" class="image-preview" style="display:none;max-width:100%;">
+                                </div>
+                                <input type="text" id="date2" class="form-control" placeholder="Fecha final" readonly>
+                                <button id="uploadToFirebase2" class="btn btn--secondary" style="margin-top:6px;">Subir a Firebase</button>
+                                <div id="upload-status-2" class="upload-status"></div>
+                            </div>
+                        </div>
+                        <button class="btn btn--primary btn--lg" id="loadLatestImageBtn">Cargar última imagen</button>
+                        <br><br>
+                        <div class="upload-card hidden" id="latestImageCard">
+                            <h3>Cambios detectados</h3>
+                            <center>
+                                <img id="latestImage" src="" alt="Última imagen subida" style="display:none; max-width: 800px; margin-top: 10px;">
+                            </center>
+                        </div>
+                    </div>
+                </div>
+                
+            </section>
+            <!-- PESTAÑA MAPA -->
+            <section id="mapa" class="tab-content">
+                <div class="section-header">
+                    <h2>Mapa Interactivo - León, Guanajuato</h2>
+                    <p>Visualización geográfica con datos NDVI de Sentinel-2</p>
+                </div>
+                
+                <div class="map-container">
+                    <div class="map-controls">
+                        <button class="btn btn--outline" id="locateBtn">
+                            📍 Mi Ubicación
+                        </button>
+                        <label class="btn btn--outline">
+                            📤 Cargar KML
+                            <input type="file" class="hidden" id="kml-upload" accept=".kml,.geojson">
+                        </label>
+                        <button class="btn btn--outline" id="drawZoneBtn">
+                                ✍️ Dibujar Zona
+                        </button>
+                        <div class="map-info">
+                            <strong>León de los Aldama, Guanajuato</strong>
+                            <span>21.129°N, 101.674°W</span>
+                        </div>
+                    </div>
+                    <div id="leafletMap" class="leaflet-map"></div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA TEMPERATURA -->
+            <section id="temperatura" class="tab-content">
+                <div class="section-header">
+                    <h2>Historial de Temperatura</h2>
+                    <p>Monitoreo continuo de temperatura con límite superior de 29.5°C</p>
+                </div>
+                
+                <div class="temperature-controls">
+                    <div class="filter-buttons">
+                        <button class="btn btn--outline filter-btn active" data-period="12">1 Año</button>
+                        <button class="btn btn--outline filter-btn" data-period="6">6 Meses</button>
+                        <button class="btn btn--outline filter-btn" data-period="3">3 Meses</button>
+                        <button class="btn btn--outline filter-btn" data-period="1">1 Mes</button>
+                    </div>
+                </div>
+                
+                <div class="chart-container" style="position: relative; height: 400px;">
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+                
+                <div class="temperature-stats">
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <span class="stat-label">Temperatura Promedio:</span>
+                            <span class="stat-value" id="tempAvg">25.2°C</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Temperatura Máxima:</span>
+                            <span class="stat-value" id="tempMax">35.6°C</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Temperatura Mínima:</span>
+                            <span class="stat-value" id="tempMin">12.3°C</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Días sobre límite:</span>
+                            <span class="stat-value" id="daysOverLimit">45 días</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA REPORTES -->
+            <section id="reportes" class="tab-content">
+                <div class="section-header">
+                    <h2>Generador de Reportes</h2>
+                    <p>Crea reportes completos con todos los análisis realizados</p>
+                </div>
+                
+                <div id="reporte-para-pdf">
+                    <div class="report-content">
+                        <div class="report-form">
+                            <h3>Información del Reporte</h3>
+                            <form id="reportForm">
+                                <div class="form-group">
+                                    <label class="form-label">Título del Reporte</label>
+                                    <input type="text" class="form-control" id="reportTitle" value="Análisis Ambiental Urbano - León, Guanajuato">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Fecha Inicial</label>
+                                        <input type="date" class="form-control" id="reportDateStart">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Fecha Final</label>
+                                        <input type="date" class="form-control" id="reportDateEnd">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Zona de Estudio</label>
+                                    <input type="text" class="form-control" id="reportZone" value="León de los Aldama, Guanajuato (21.129° N, 101.674° W)">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Observaciones Adicionales</label>
+                                    <textarea class="form-control" id="reportObservations" rows="4" placeholder="Ingrese observaciones relevantes..."></textarea>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="report-preview">
+                            <h3>Vista Previa del Reporte</h3>
+                            <div class="report-summary">
+                                <div class="summary-item">
+                                    <h4>Análisis NDVI</h4>
+                                    <div class="summary-content">
+                                        <div class="summary-image ndvi-mini"></div>
+                                        <div class="summary-text">
+                                            <p><strong>Ganancia:</strong> <span id="reportGain">12.3%</span></p>
+                                            <p><strong>Pérdida:</strong> <span id="reportLoss">8.7%</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="summary-item">
+                                    <h4>Análisis Térmico</h4>
+                                    <div class="summary-content">
+                                        <div class="summary-chart">📈</div>
+                                        <div class="summary-text">
+                                            <p><strong>Temp. Promedio:</strong> <span id="reportTempAvg">25.2°C</span></p>
+                                            <p><strong>Días críticos:</strong> <span id="reportCriticalDays">45</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button id="generatePdfBtn" class="btn btn--primary btn--lg">
+                        📄 Generar Reporte en PDF
+                    </button>
+                </div>
+
+                <div id="pdf-modal" class="pdf-modal hidden">
+                    <div class="pdf-modal-content">
+                        <div class="pdf-modal-header">
+                            <h3>Vista Previa del Reporte</h3>
+                            <button id="pdf-close-btn" class="pdf-modal-close">&times;</button>
+                        </div>
+                        <div class="pdf-modal-body">
+                            <iframe id="pdf-viewer" frameborder="0"></iframe>
+                        </div>
+                        <div class="pdf-modal-footer">
+                            <a href="/vista.pdf" download="Reporte_SMAU.pdf" id="pdf-download-link" class="btn btn--primary">Descargar PDF</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA CARRUSEL -->
+            <section id="carrusel" class="tab-content">
+                <div class="section-header">
+                    <h2>Evolución Temporal de la Zona</h2>
+                    <p>Visualiza el cambio de la zona urbana a lo largo del tiempo</p>
+                </div>
+                
+                <div class="carousel-container">
+                    <div class="carousel-main">
+                        <button class="carousel-btn carousel-btn--prev" id="prevBtn"></button>
+                        
+                        <div class="carousel-display">
+                        <div class="carousel-image" id="carouselImage">
+                            
+                            <img id="carouselSlideImage" alt="Vista satelital de la evolución NDVI">
+
+                        </div>
+                        <div class="carousel-info">
+                            <h3 id="carouselDate">Enero 2020</h3>
+                            <p id="carouselDescription">Estado inicial de la zona urbana</p>
+                        </div>
+                    </div>
+                        
+                        <button class="carousel-btn carousel-btn--next" id="nextBtn">›</button>
+                    </div>
+                    
+                    <div class="carousel-controls">
+                        <div class="carousel-progress">
+                            <div class="progress-dots" id="progressDots"></div>
+                        </div>
+                        
+                        <div class="carousel-buttons">
+                            <button class="btn btn--outline" id="playPauseBtn">⏯️ Reproducir</button>
+                            <button class="btn btn--outline" id="resetBtn">🔄 Reiniciar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Asistente Virtual -->
+    <div class="ai-assistant" id="aiAssistant">
+        <button class="ai-assistant__toggle" id="assistantToggle" aria-label="Abrir asistente virtual">
+            💬
+        </button>
+        
+        <div class="ai-assistant__panel hidden" id="assistantPanel">
+            <div class="ai-assistant__header">
+                <h3>Asistente SMAU</h3>
+                <button class="ai-assistant__close" id="assistantClose" aria-label="Cerrar asistente">✕</button>
+            </div>
+            
+            <div class="ai-assistant__messages" id="assistantMessages">
+                <div class="ai-message ai-message--bot">
+                    <div class="ai-message__content">
+                        ¡Hola! Soy el asistente virtual de SMAU. ¿En qué puedo ayudarte con el análisis ambiental de León, Guanajuato?
+                    </div>
+                </div>
+            </div>
+            
+            <form class="ai-assistant__input-form" id="assistantForm">
+                <input type="text" 
+                       class="ai-assistant__input" 
+                       id="assistantInput" 
+                       placeholder="Escribe tu pregunta..." 
+                       maxlength="500">
+                <button type="submit" class="ai-assistant__send" aria-label="Enviar mensaje">
+                    📤
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3>Sistema de Monitoreo Ambiental Urbano v2.0</h3>
+                    <p><strong>Objetivo:</strong> Mejorar la calidad de vida mediante la planificación urbana considerando los factores ambientales</p>
+                </div>
+                <div class="footer-zone">
+                    <h4>Zona de Estudio</h4>
+                    <p><strong>León de los Aldama, Guanajuato</strong></p>
+                    <p>📍 21.129° N, 101.674° W</p>
+                    <p>📏 Área: 1,219.67 km²</p>
+                    <p>👥 Población: 1.6M hab.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+<script>
+  // Configuración e inicialización de Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyBCVj1cP7kY0MGaM9QwEuK6vCpVSnPrIOQ",
+    authDomain: "desarrolloweb-1ada2.firebaseapp.com",
+    projectId: "desarrolloweb-1ada2",
+    storageBucket: "desarrolloweb-1ada2.firebasestorage.app",
+    messagingSenderId: "112391640190795009294",
+    appId: "1:112391640190795009294:web:6eefe697728780c0e3e6c7"
+  };
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const storage = firebase.storage();
+
+function showImagePreview(preview, uploadArea, imageSrc) {
+    preview.src = imageSrc;
+    preview.style.display = 'block';
+
+    // Ocultar el logo y texto dentro del placeholder
+    const placeholder = uploadArea.querySelector('.upload-placeholder');
+    if (placeholder) {
+        const logo = placeholder.querySelector('.upload-icon');
+        const texto = placeholder.querySelector('p');
+        if (logo) logo.style.display = 'none';
+        if (texto) texto.style.display = 'none';
+    }
+}
+
+  function extractDateFromFilename(filename) {
+    const regex = /(\d{4})[-_]?(\d{2})[-_]?(\d{2})/;
+    const match = filename.match(regex);
+    if (match) return `${match[1]}-${match[2]}-${match[3]}`;
+    return 'undefined';
+  }
+
+  function showStatus(statusId, message, ok = false) {
+    const elem = document.getElementById(statusId);
+    elem.textContent = message;
+    elem.className = "upload-status" + (ok ? " success" : "");
+  }
+
+  function showError(statusId, message) {
+    const elem = document.getElementById(statusId);
+    elem.textContent = message;
+    elem.className = "upload-status error-message";
+  }
+
+  function subirAFirebase(inputId, file, carpeta) {
+    const statusId = inputId === "file1" ? "upload-status-1" : "upload-status-2";
+
+    showStatus(statusId, "Subiendo...");
+    const fileRef = storage.ref().child(`${carpeta}/${Date.now()}_${file.name}`);
+
+    fileRef.put(file).on('state_changed',
+      snapshot => {
+        const percent = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        showStatus(statusId, `Subiendo... ${Math.round(percent)}%`);
+      },
+      err => {
+        showStatus(statusId, "");
+        showError(statusId, "Error al subir: " + err.message);
+      },
+      async () => {
+        const url = await fileRef.getDownloadURL();
+        showStatus(statusId, "¡Subida exitosa!", true);
+        // Aquí puedes hacer con la URL lo que necesites
+      }
+    );
+  }
+  
+
+  function handleImageUpload(inputId, previewId, dateId, uploadBtnId, carpeta) {
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+    const dateField = document.getElementById(dateId);
+    const uploadArea = input.closest('.upload-area'); // Obtener el contenedor padre
+    let fileBlob = null;
+
+    input.addEventListener('change', () => {
+        if (!input.files || !input.files[0]) return;
+        fileBlob = input.files[0];
+        showImagePreview(preview, uploadArea, URL.createObjectURL(fileBlob));
+        dateField.value = extractDateFromFilename(fileBlob.name);
+        document.getElementById(uploadBtnId).disabled = false;
+    });
+
+    document.getElementById(uploadBtnId).addEventListener('click', () => {
+        if (!fileBlob) {
+        showError(uploadBtnId === 'uploadToFirebase1' ? 'upload-status-1' : 'upload-status-2', 'Primero selecciona una imagen.');
+        return;
+        }
+        subirAFirebase(inputId, fileBlob, carpeta);
+    });
+}
+
+  //-->
+    window.addEventListener('DOMContentLoaded', () => {
+    handleImageUpload('file1', 'preview1', 'date1', 'uploadToFirebase1', 'a');
+    handleImageUpload('file2', 'preview2', 'date2', 'uploadToFirebase2', 'b');
+  }); 
+  
+
+
+// Función para obtener la última imagen subida en la carpeta 'images'
+const storageRef = storage.ref().child('images');
+
+async function getLastImageFromFolder() {
+  try {
+    const listResult = await storageRef.listAll();
+    if (listResult.items.length === 0) return null;
+
+    let latestFile = null;
+    let latestDate = new Date(0);
+
+    for (const fileRef of listResult.items) {
+      const metadata = await fileRef.getMetadata();
+      const creationTime = new Date(metadata.timeCreated);
+      if (creationTime > latestDate) {
+        latestDate = creationTime;
+        latestFile = fileRef;
+      }
+    }
+
+    if (latestFile) {
+      const url = await latestFile.getDownloadURL();
+      return url;
+    }
+
+  } catch (error) {
+    console.error('Error fetching last image:', error);
+  }
+  return null;
+}
+
+// Uso ejemplo
+getLastImageFromFolder().then(url => {
+  if (url) {
+    console.log('Última imagen URL:', url);
+    // Aquí mostrar o usar la imagen en la app
+  } else {
+    console.log('No se encontraron imágenes en la carpeta.');
+  }
+});
+
+document.getElementById('loadLatestImageBtn').addEventListener('click', async () => {
+  const url = await getLastImageFromFolder();
+  const img = document.getElementById('latestImage');
+  const imageCard = document.getElementById('latestImageCard');
+  
+  if (url) {
+    img.src = url;
+    imageCard.classList.remove('hidden'); // Mostrar el contenedor completo
+    img.style.display = 'block'; // Mostrar la imagen
+  } else {
+    img.style.display = 'none';
+    imageCard.classList.add('hidden'); // Ocultar el contenedor
+    alert('No se encontraron imágenes en la carpeta.');
+  }
+});
+
+
+</script>
+</html>

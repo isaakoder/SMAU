@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Reporte de Detección de Cambios</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="archivostyle.css">
+  <script src="GeneradorReporte.js"></script>
+</head>
+
+<body class="font-sans antialiased text-gray-800">
+
+  <header class="bg-white shadow-md p-6 no-print sticky top-0 z-10">
+    <div class="container mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-gray-700">Generador de Reportes</h1>
+      <button id="generate-pdf-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow transition duration-300">
+        Generar Reporte en PDF
+      </button>
+    </div>
+  </header>
+
+  <main id="report-content" class="my-8">
+
+    <div class="page">
+      <header class="flex justify-between items-center border-b pb-4">
+        <img src="https://placehold.co/150x50/e2e8f0/333?text=Tu+Logo" alt="Logotipo" class="h-12">
+        <h1 class="text-3xl font-bold text-gray-800 tracking-wide text-center flex-1 ml-4">REPORTE DE ANÁLISIS DE CAMBIOS</h1>
+      </header>
+      <section class="mt-8">
+        <div class="grid grid-cols-3 gap-4 text-center">
+          <div>
+            <h3 class="font-semibold mb-2">FECHA 1: [YYYY-MM-DD]</h3>
+            <img src="https://placehold.co/400x300/e2e8f0/333?text=Imagen+Fecha+1" alt="Imagen de la primera fecha" class="w-full h-auto border shadow-sm rounded-lg">
+          </div>
+          <div>
+            <h3 class="font-semibold mb-2">FECHA 2: [YYYY-MM-DD]</h3>
+            <img src="https://placehold.co/400x300/e2e8f0/333?text=Imagen+Fecha+2" alt="Imagen de la segunda fecha" class="w-full h-auto border shadow-sm rounded-lg">
+          </div>
+          <div>
+            <h3 class="font-semibold mb-2">MAPA DE CAMBIOS</h3>
+            <img src="https://placehold.co/400x300/e2e8f0/333?text=Resultado" alt="Mapa de cambios" class="w-full h-auto border shadow-sm rounded-lg">
+          </div>
+        </div>
+      </section>
+      <section class="mt-8 grid grid-cols-5 gap-6">
+        <div class="col-span-3">
+          <h3 class="font-semibold mb-2 text-lg">VARIACIÓN DE TEMPERATURA</h3>
+          <canvas id="temperature-chart"></canvas>
+        </div>
+        <div class="col-span-2 bg-gray-50 p-4 rounded-lg border">
+          <h3 class="font-bold text-lg mb-3 border-b pb-2">MÉTRICAS CLAVE</h3>
+          <ul class="space-y-2 text-gray-700">
+            <li><strong>Área de Cambio:</strong> 15%</li>
+            <li><strong>Aumento Temp. Promedio:</strong> 2.3°C</li>
+            <li><strong>Pérdida de Vegetación:</strong> 8%</li>
+            <li><strong>Expansión Urbana:</strong> 25 Ha</li>
+          </ul>
+        </div>
+      </section>
+      <section class="mt-8 grid grid-cols-2 gap-6">
+        <div class="bg-gray-50 p-4 rounded-lg border">
+          <h3 class="font-bold text-lg mb-2">RESUMEN EJECUTIVO</h3>
+          <p class="text-gray-600">Este reporte detalla los cambios observados entre las fechas analizadas...</p>
+        </div>
+        <div class="bg-gray-50 p-4 rounded-lg border">
+          <h3 class="font-bold text-lg mb-2">DETALLES DEL REPORTE</h3>
+          <p class="text-gray-600"><strong>Autor:</strong> [Nombre del Autor]</p>
+          <p class="text-gray-600"><strong>Fecha:</strong> [YYYY-MM-DD]</p>
+          <p class="text-gray-600"><strong>Versión:</strong> 1.0</p>
+        </div>
+      </section>
+      <footer class="text-center text-gray-500 mt-auto pt-8">
+        Página 1 de 3
+      </footer>
+    </div>
+
+    <div class="html2pdf__page-break"></div>
+
+    <div class="page">
+        </div>
+
+    <div class="html2pdf__page-break"></div>
+
+    <div class="page">
+        </div>
+  </main>
+</body>
+</html>
